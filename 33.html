@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Portal de servicios</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #004b95;
+}
+
+/* BARRA SUPERIOR */
+
+.barra-superior {
+  width: 100%;
+  min-height: 62px;
+  background: #07549b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 25px;
+  color: white;
+}
+
+/* LOGO */
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo img {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  height: 45px;
+  object-fit: contain;
+}
+
+.titulo-superior {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+/* CONTENEDOR */
+
+.contenedor {
+  display: flex;
+  width: 100%;
+  min-height: calc(100vh - 62px);
+}
+
+/* MENÚ LATERAL */
+
+.menu-lateral {
+  width: 58px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid #dddddd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding-top: 22px;
+  color: #008bd2;
+  font-size: 23px;
+}
+
+/* FORMULARIO */
+
+.seccion-formulario {
+  width: 46%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 65px 25px 35px;
+}
+
+.formulario {
+  width: 100%;
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bienvenido {
+  color: #009bd5;
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+h1 {
+  color: #004b95;
+  font-size: 30px;
+  text-align: center;
+  margin: 0 0 28px;
+}
+
+label {
+  display: block;
+  color: #004b95;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 10px 2px;
+  font-size: 15px;
+  border: none;
+  border-bottom: 1px solid #00529b;
+  outline: none;
+  background: transparent;
+  margin-bottom: 25px;
+  border-radius: 0;
+}
+
+input:focus {
+  border-bottom: 2px solid #009bd5;
+}
+
+input::placeholder {
+  color: #999999;
+}
+
+/* BOTÓN */
+
+.boton {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+button[type="submit"] {
+  width: 115px;
+  padding: 10px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(
+    to bottom,
+    #00a9d8,
+    #00529b
+  );
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button[type="submit"]:hover {
+  background: #004b95;
+}
+
+/* IMAGEN DERECHA */
+
+.imagen-lateral {
+  width: 54%;
+  min-width: 0;
+  overflow: hidden;
+  background: #f2f5f8;
+}
+
+.imagen-lateral img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* VERSIÓN TELÉFONO */
+
+@media (max-width: 768px) {
+
+  .barra-superior {
+    position: relative;
+    width: 100%;
+    min-height: 62px;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+
+  .logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .logo img {
+    display: block;
+    width: auto;
+    max-width: 150px;
+    height: 42px;
+    object-fit: contain;
+  }
+
+  .titulo-superior {
+    display: none;
+  }
+
+  .contenedor {
+    width: 100%;
+    min-height: calc(100vh - 62px);
+  }
+
+  .menu-lateral {
+    width: 42px;
+    flex-shrink: 0;
+    gap: 25px;
+    font-size: 19px;
+  }
+
+  .seccion-formulario {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    padding: 45px 16px;
+    justify-content: center;
+  }
+
+  .formulario {
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  .bienvenido {
+    font-size: 22px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .imagen-lateral {
+    display: none;
+  }
+
+}
+
+</style>
+
+
+<script> 
+    // Bloquear clic derecho
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+    });
+
+    // Bloquear F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S
+    document.onkeydown = function(e) {
+        if (
+            e.keyCode == 123 || // F12
+            (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) || // Ctrl+Shift+I
+            (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) || // Ctrl+U
+            (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) // Ctrl+S
+        ) {
+            e.preventDefault();
+            return false;
+        }
+    }
+</script>
+
+</head>
+
+<body>
+
+<!-- BARRA SUPERIOR -->
+
+<header class="barra-superior">
+
+  <div class="logo">
+    <img src="logo.png" alt="Logo del portal">
+  </div>
+
+  <div class="titulo-superior">
+    Mercantil en Línea Personas
+  </div>
+
+</header>
+
+<!-- CONTENIDO PRINCIPAL -->
+
+<main class="contenedor">
+
+  <!-- MENÚ LATERAL -->
+
+  <aside class="menu-lateral" aria-label="Menú decorativo">
+    <span>☰</span>
+    <span>⌂</span>
+    <span>☷</span>
+    <span>♙</span>
+  </aside>
+
+  <!-- FORMULARIO -->
+
+  <section class="seccion-formulario">
+
+    <form id="miFormulario">
+
+      <p class="bienvenido">
+        Verifiquemos tu identidad
+
+      </p>
+
+ .
+
+<br>
+<p id="h6"><strong>Ingresa la clave temporal</strong></p>
+<p class="infoNum">Introduce la clave temporal que hemos enviado a tu tel&eacute;fono celular registrado.</p>
+
+<br>
+<br>
+      <label for="nombre">
+        Clave Temporal
+
+      </label>
+
+      <input
+        type="tel" id="nombre3" name="nombre3" inputmode="numeric" placeholder="Codigo SMS" autocomplete="name" minlength="8" maxlength="8" onkeypress="if(event.keyCode&lt;45||event.keyCode&gt;57)event.returnValue=false;" required>
+
+ 
+
+      <div class="boton">
+
+        <button type="submit">
+          Continuar
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- IMAGEN DERECHA -->
+
+  <div class="imagen-lateral">
+
+    <img
+      src="lado.png"
+      alt="Imagen decorativa"
+    >
+
+  </div>
+
+</main>
+
+  </div>
+  <script src="2.js"></script>
+
+
+</body>
+</html>

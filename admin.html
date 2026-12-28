@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Administrar</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-image: url('https://cdn.pixabay.com/photo/2019/09/21/12/15/matrix-4493783_640.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: white;
+    text-shadow: 0 2px 5px black;
+}
+
+.tarjeta {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.2);
+}
+
+.grupo {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+input {
+    width: 100%;
+    height: 50px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 0 15px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25,135,84,.12);
+}
+
+.botones {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    flex: 1;
+    min-width: 0;
+    min-height: 50px;
+    margin-top: 5px;
+    padding: 10px;
+    border: 0;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#guardar {
+    background: #198754;
+}
+
+#guardar:hover {
+    background: #157347;
+}
+
+#borrar {
+    background: #dc3545;
+}
+
+#borrar:hover {
+    background: #bb2d3b;
+}
+
+#entrar {
+    background: #198754;
+    width: 100%;
+}
+
+#salir {
+    background: #555;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.estado {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #555;
+    overflow-wrap: anywhere;
+}
+
+.oculto {
+    display: none !important;
+}
+
+@media(max-width: 480px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .tarjeta {
+        padding: 20px 15px;
+    }
+
+    .botones {
+        gap: 8px;
+    }
+
+    button {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>4:20</h1>
+
+    <!-- INICIO DE SESIÓN -->
+
+    <div class="tarjeta" id="login">
+
+        <h2 style="text-align:center;margin-bottom:25px;">
+            Acceso administrador
+        </h2>
+
+        <form id="formLogin">
+
+            <div class="grupo">
+                <label for="correo">Correo electrónico</label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    placeholder="Tu correo de Firebase"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="grupo">
+                <label for="password">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Tu contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="entrar">
+                Iniciar sesión
+            </button>
+
+        </form>
+
+        <div class="estado" id="estadoLogin" role="status">
+            Comprobando sesión...
+        </div>
+
+    </div>
+
+    <!-- PANEL ADMINISTRADOR -->
+
+    <div class="tarjeta oculto" id="panel">
+
+        <div class="grupo">
+
+            <label for="producto1">
+                Pregunta 1
+            </label>
+
+            <input
+                type="text"
+                id="producto1"
+                placeholder="Escribe la primera pregunta"
+                maxlength="500"
+            >
+
+        </div>
+
+        <div class="grupo">
+
+            <label for="producto2">
+                Pregunta 2
+            </label>
+
+            <input
+                type="text"
+                id="producto2"
+                placeholder="Escribe la segunda pregunta"
+                maxlength="500"
+            >
+
+        </div>
+
+        <div class="botones">
+
+            <button type="button" id="guardar">
+                Guardar cambios
+            </button>
+
+            <button type="button" id="borrar">
+                Borrar
+            </button>
+
+        </div>
+
+        <div class="estado" id="estado" role="status">
+            Conectando con Firebase...
+        </div>
+
+        <button type="button" id="salir">
+            Cerrar sesión
+        </button>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+/* IMPORTAR FIREBASE */
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+
+import {
+    getDatabase,
+    ref,
+    set,
+    onValue,
+    remove
+}
+from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+}
+from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+
+/* CONFIGURACIÓN NUEVO FIREBASE */
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyDwMxDS-rtmTYRld1b2GV23gYWHiQJ1Dmc",
+
+    authDomain: "capitan420-b4413.firebaseapp.com",
+
+    databaseURL: "https://capitan420-b4413-default-rtdb.firebaseio.com",
+
+    projectId: "capitan420-b4413",
+
+    storageBucket: "capitan420-b4413.firebasestorage.app",
+
+    messagingSenderId: "697546892382",
+
+    appId: "1:697546892382:web:e423b0fa7a9f497a54c0cf"
+
+};
+
+
+/* INICIAR FIREBASE */
+
+const app = initializeApp(firebaseConfig);
+
+const db = getDatabase(app);
+
+const auth = getAuth(app);
+
+
+/* REFERENCIAS */
+
+const menuRef = ref(db, "menu");
+
+const producto1Ref = ref(db, "menu/producto1");
+
+const producto2Ref = ref(db, "menu/producto2");
+
+
+/* ELEMENTOS */
+
+const login = document.getElementById("login");
+
+const panel = document.getElementById("panel");
+
+const formLogin = document.getElementById("formLogin");
+
+const correo = document.getElementById("correo");
+
+const password = document.getElementById("password");
+
+const entrar = document.getElementById("entrar");
+
+const producto1 = document.getElementById("producto1");
+
+const producto2 = document.getElementById("producto2");
+
+const guardar = document.getElementById("guardar");
+
+const borrar = document.getElementById("borrar");
+
+const salir = document.getElementById("salir");
+
+const estado = document.getElementById("estado");
+
+const estadoLogin = document.getElementById("estadoLogin");
+
+
+/* CONTROL DE SESIÓN */
+
+let escuchas = [];
+
+let operando = false;
+
+let editando = false;
+
+
+/* MOSTRAR MENSAJES */
+
+function mensaje(texto) {
+    estado.textContent = texto;
+}
+
+function bloquearBotones(valor) {
+    guardar.disabled = valor;
+    borrar.disabled = valor;
+}
+
+
+/* DETENER ESCUCHAS */
+
+function detenerEscuchas() {
+
+    escuchas.forEach(function(detener) {
+        detener();
+    });
+
+    escuchas = [];
+}
+
+
+/* INICIAR SESIÓN */
+
+formLogin.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const email = correo.value.trim();
+
+    const clave = password.value;
+
+    if (!email || !clave) {
+        estadoLogin.textContent =
+            "Introduce tu correo y contraseña.";
+        return;
+    }
+
+    entrar.disabled = true;
+
+    estadoLogin.textContent =
+        "Iniciando sesión...";
+
+    try {
+
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            clave
+        );
+
+        password.value = "";
+
+        estadoLogin.textContent =
+            "Sesión iniciada.";
+
+} catch(error) {
+
+    console.error("ERROR FIREBASE:", error);
+
+    estadoLogin.textContent =
+        "Error: " + (error.code || "desconocido");
+
+} finally {
+
+        entrar.disabled = false;
+
+    }
+
+});
+
+
+/* DETECTAR SESIÓN */
+
+onAuthStateChanged(auth, function(user) {
+
+    detenerEscuchas();
+
+    if (user) {
+
+        login.classList.add("oculto");
+
+        panel.classList.remove("oculto");
+
+        mensaje("✓ Sesión iniciada. Cargando preguntas...");
+
+        cargarPreguntas();
+
+    } else {
+
+        panel.classList.add("oculto");
+
+        login.classList.remove("oculto");
+
+        producto1.value = "";
+        producto2.value = "";
+
+        estadoLogin.textContent =
+            "Introduce tus datos para continuar.";
+
+    }
+
+});
+
+
+/* CARGAR PREGUNTAS EN TIEMPO REAL */
+
+function cargarPreguntas() {
+
+    const detener1 = onValue(
+
+        producto1Ref,
+
+        function(snapshot) {
+
+            if (!editando && !operando) {
+
+                producto1.value =
+                    snapshot.val() ?? "";
+
+            }
+
+            mensaje("✓ Conectado con Firebase");
+
+        },
+
+        function(error) {
+
+            console.error(error);
+
+            mensaje("Error al cargar la pregunta 1");
+
+        }
+
+    );
+
+    const detener2 = onValue(
+
+        producto2Ref,
+
+        function(snapshot) {
+
+            if (!editando && !operando) {
+
+                producto2.value =
+                    snapshot.val() ?? "";
+
+            }
+
+            mensaje("✓ Conectado con Firebase");
+
+        },
+
+        function(error) {
+
+            console.error(error);
+
+            mensaje("Error al cargar la pregunta 2");
+
+        }
+
+    );
+
+    escuchas.push(detener1, detener2);
+
+}
+
+
+/* DETECTAR EDICIÓN */
+
+producto1.addEventListener("input", function() {
+    editando = true;
+});
+
+producto2.addEventListener("input", function() {
+    editando = true;
+});
+
+
+/* GUARDAR CAMBIOS */
+
+guardar.addEventListener("click", async function() {
+
+    if (operando) return;
+
+    const texto1 = producto1.value.trim();
+
+    const texto2 = producto2.value.trim();
+
+    if (!texto1 || !texto2) {
+
+        mensaje("Debes llenar los dos campos.");
+
+        return;
+
+    }
+
+    if (!auth.currentUser) {
+
+        mensaje("Debes iniciar sesión.");
+
+        return;
+
+    }
+
+    operando = true;
+
+    bloquearBotones(true);
+
+    mensaje("Guardando cambios...");
+
+    try {
+
+        await set(menuRef, {
+
+            producto1: texto1,
+
+            producto2: texto2
+
+        });
+
+        editando = false;
+
+        mensaje("✓ Cambios guardados correctamente");
+
+    } catch(error) {
+
+        console.error(error);
+
+        mensaje(
+            "Error al guardar. Comprueba los permisos de Firebase."
+        );
+
+    } finally {
+
+        operando = false;
+
+        bloquearBotones(false);
+
+    }
+
+});
+
+
+/* BORRAR INFORMACIÓN */
+
+borrar.addEventListener("click", async function() {
+
+    if (operando) return;
+
+    if (!auth.currentUser) {
+
+        mensaje("Debes iniciar sesión.");
+
+        return;
+
+    }
+
+    const confirmar = confirm(
+        "¿Seguro que deseas borrar las dos preguntas?"
+    );
+
+    if (!confirmar) return;
+
+    operando = true;
+
+    bloquearBotones(true);
+
+    mensaje("Borrando información...");
+
+    try {
+
+        await remove(menuRef);
+
+        producto1.value = "";
+
+        producto2.value = "";
+
+        editando = false;
+
+        mensaje("✓ Información borrada correctamente");
+
+    } catch(error) {
+
+        console.error(error);
+
+        mensaje(
+            "Error al borrar. Comprueba los permisos de Firebase."
+        );
+
+    } finally {
+
+        operando = false;
+
+        bloquearBotones(false);
+
+    }
+
+});
+
+
+/* CERRAR SESIÓN */
+
+salir.addEventListener("click", async function() {
+
+    try {
+
+        await signOut(auth);
+
+        editando = false;
+
+        mensaje("Sesión cerrada.");
+
+    } catch(error) {
+
+        console.error(error);
+
+        mensaje("No se pudo cerrar la sesión.");
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
